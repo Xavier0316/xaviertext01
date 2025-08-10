@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCL-90心理测试量表</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div id="welcome-screen" class="screen active">
+            <div class="welcome-content">
+                <h1>SCL-90心理测试量表</h1>
+                <p class="subtitle">症状自评量表-90项</p>
+                <div class="test-info">
+                    <h3>测试说明：</h3>
+                    <ul>
+                        <li>本量表包含90个问题，评估您最近7天内的症状</li>
+                        <li>每个问题有5个选项：从"完全没有"到"非常严重"</li>
+                        <li>请根据您的真实感受选择最符合的选项</li>
+                        <li>测试大约需要15-20分钟完成</li>
+                    </ul>
+                </div>
+                <div class="privacy-notice">
+                    <p><strong>隐私声明：</strong>您的测试结果仅保存在本地，不会被上传到任何服务器。</p>
+                </div>
+                <div class="test-settings">
+                    <label class="setting-item">
+                        <input type="checkbox" id="auto-next" checked>
+                        <span class="setting-text">选择答案后自动跳转到下一题</span>
+                    </label>
+                </div>
+                <button id="start-test" class="btn btn-primary">开始测试</button>
+            </div>
+        </div>
+
+        <!-- 测试页面 -->
+        <div id="test-screen" class="screen">
+            <div class="test-header">
+                <h2>SCL-90心理测试</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <span id="progress-text">1 / 90</span>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div id="question-text" class="question-text"></div>
+                <div class="options-container">
+                    <label class="option">
+                        <input type="radio" name="answer" value="1">
+                        <span class="option-text">完全没有</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="2">
+                        <span class="option-text">很轻</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="3">
+                        <span class="option-text">中等</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="4">
+                        <span class="option-text">偏重</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="5">
+                        <span class="option-text">严重</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="btn btn-secondary" disabled>上一题</button>
+                <button id="next-btn" class="btn btn-primary">下一题</button>
+                <button id="submit-test" class="btn btn-success" style="display: none;">提交测试</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="result-screen" class="screen">
+            <div class="result-header">
+                <h2>测试结果分析</h2>
+                <button id="download-pdf" class="btn btn-secondary">下载PDF报告</button>
+            </div>
+
+            <div class="result-content">
+                <div class="overview-section">
+                    <h3>总体评估</h3>
+                    <div id="overview-stats" class="stats-grid"></div>
+                </div>
+
+                <div class="dimension-section">
+                    <h3>各维度详细分析</h3>
+                    <div id="dimension-results" class="dimension-grid"></div>
+                </div>
+
+                <div class="interpretation-section">
+                    <h3>结果解释</h3>
+                    <div id="interpretation-text"></div>
+                </div>
+
+                <div class="recommendation-section">
+                    <h3>建议</h3>
+                    <div id="recommendation-text"></div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="retake-test" class="btn btn-primary">重新测试</button>
+                <button id="other-tests" class="btn btn-success">其他量表测试</button>
+                <button id="share-test" class="btn btn-secondary">分享给朋友</button>
+            </div>
+        </div>
+
+        <!-- 其他量表选择页面 -->
+        <div id="other-tests-screen" class="screen">
+            <div class="tests-selection">
+                <h2>选择其他心理量表</h2>
+                <p>您可以选择以下量表进行进一步的心理健康评估：</p>
+                
+                <div class="tests-grid">
+                    <div class="test-card" data-test="sas">
+                        <h3>焦虑自评量表 (SAS)</h3>
+                        <p>评估焦虑症状的严重程度</p>
+                        <span class="test-duration">约10分钟</span>
+                        <button class="btn btn-primary">开始测试</button>
+                    </div>
+                    
+                    <div class="test-card" data-test="sds">
+                        <h3>抑郁自评量表 (SDS)</h3>
+                        <p>评估抑郁症状的严重程度</p>
+                        <span class="test-duration">约10分钟</span>
+                        <button class="btn btn-primary">开始测试</button>
+                    </div>
+                    
+                    <div class="test-card" data-test="hamd">
+                        <h3>汉密尔顿抑郁量表 (HAMD)</h3>
+                        <p>专业抑郁症状评估量表</p>
+                        <span class="test-duration">约15分钟</span>
+                        <button class="btn btn-primary">开始测试</button>
+                    </div>
+                    
+                    <div class="test-card" data-test="gad7">
+                        <h3>广泛性焦虑障碍量表 (GAD-7)</h3>
+                        <p>评估广泛性焦虑症状</p>
+                        <span class="test-duration">约5分钟</span>
+                        <button class="btn btn-primary">开始测试</button>
+                    </div>
+                </div>
+                
+                <button id="back-to-scl90" class="btn btn-secondary">返回SCL-90</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data/scl90-questions.js"></script>
+    <script src="js/components/test-engine.js"></script>
+    <script src="js/components/result-analyzer.js"></script>
+    <script src="js/utils/pdf-generator.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html> 

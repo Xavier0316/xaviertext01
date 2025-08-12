@@ -20,14 +20,19 @@ class ResultAnalyzer {
         // 计算各维度分数
         Object.keys(SCL90_DATA.dimensionQuestions).forEach(dimension => {
             const questionIndices = SCL90_DATA.dimensionQuestions[dimension];
-            const dimensionAnswers = questionIndices.map(index => this.testResult.answers[index]);
+            // 过滤有效的答案，确保不会出现undefined或null
+            const dimensionAnswers = questionIndices
+                .map(index => this.testResult.answers[index] || 0)  // 默认为0分
+                .filter(answer => typeof answer === 'number');
+            
             const dimensionScore = dimensionAnswers.reduce((sum, answer) => sum + answer, 0);
-            const averageScore = dimensionScore / questionIndices.length;
+            const validQuestionCount = dimensionAnswers.length;
+            const averageScore = validQuestionCount > 0 ? dimensionScore / validQuestionCount : 0;
             
             scores[dimension] = {
                 rawScore: dimensionScore,
                 averageScore: averageScore,
-                questionCount: questionIndices.length,
+                questionCount: validQuestionCount,
                 severity: this.getSeverityLevel(averageScore)
             };
         });
@@ -191,6 +196,10 @@ class ResultAnalyzer {
             recommendations.push("精神病性症状明显，建议立即寻求精神科医生的专业评估。");
         }
         
+        if (highSeverityDimensions.includes('OTHER')) {
+            recommendations.push("附加项症状明显，建议关注相关症状表现并寻求专业评估。");
+        }
+        
         return recommendations;
     }
     
@@ -216,19 +225,38 @@ class ResultAnalyzer {
     
     // 生成总体统计HTML
     generateOverviewHTML() {
+        // 精简显示关键指标
         const stats = [
-            { label: "总分", value: this.analysis.totalScore },
-            { label: "阳性项目数", value: this.analysis.positiveItems },
-            { label: "总均分", value: this.analysis.globalSeverityIndex.toFixed(2) },
-            { label: "阳性症状均分", value: this.analysis.positiveSymptomDistressIndex.toFixed(2) }
+            { label: "总分", value: this.analysis.totalScore, description: "(0-450分，分值越高症状越明显)" },
+            { label: "总均分", value: this.analysis.globalSeverityIndex.toFixed(2), description: "(0-5分，<1.5正常，1.5-2.5轻度，2.5-3.5中度，>3.5重度)" }
         ];
-        
-        return stats.map(stat => `
-            <div class="stat-card">
-                <div class="stat-value">${stat.value}</div>
-                <div class="stat-label">${stat.label}</div>
+
+        // 添加总体评估结论
+        let overallAssessment = "";        
+        if (this.analysis.globalSeverityIndex < 1.5) {
+            overallAssessment = "<div class='overall-assessment normal'>总体心理健康状况良好</div>";
+        } else if (this.analysis.globalSeverityIndex < 2.5) {
+            overallAssessment = "<div class='overall-assessment mild'>心理健康状况基本正常，存在轻微症状</div>";
+        } else if (this.analysis.globalSeverityIndex < 3.5) {
+            overallAssessment = "<div class='overall-assessment moderate'>心理健康状况需要关注，存在中等程度症状</div>";
+        } else {
+            overallAssessment = "<div class='overall-assessment severe'>心理健康状况需要重点关注，存在较严重症状</div>";
+        }
+
+        return `
+            <div class="overview-container">
+                ${overallAssessment}
+                <div class="stats-container">
+                    ${stats.map(stat => `
+                        <div class="stat-card">
+                            <div class="stat-value">${stat.value}</div>
+                            <div class="stat-label">${stat.label}</div>
+                            <div class="stat-description">${stat.description}</div>
+                        </div>
+                    `).join('')}
+                </div>
             </div>
-        `).join('');
+        `;
     }
     
     // 生成各维度结果HTML
@@ -273,4 +301,4 @@ class ResultAnalyzer {
 // 导出结果分析器
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = ResultAnalyzer;
-} 
+}

@@ -79,8 +79,10 @@ class TestEngine {
     }
     
     startTest() {
+        // 对题目按照ID进行排序
+        this.sortedQuestions = [...SCL90_DATA.questions].sort((a, b) => a.id - b.id);
         this.currentQuestionIndex = 0;
-        this.answers = new Array(SCL90_DATA.questions.length).fill(null);
+        this.answers = new Array(this.sortedQuestions.length).fill(null);
         this.isCompleted = false;
         this.startTime = new Date();
         this.showQuestion();
@@ -89,7 +91,10 @@ class TestEngine {
     }
     
     showQuestion() {
-        const question = SCL90_DATA.questions[this.currentQuestionIndex];
+        const question = this.sortedQuestions[this.currentQuestionIndex];
+        // 保存当前问题ID供其他方法使用
+        this.currentQuestionId = question.id;
+        // 显示题目ID作为题号
         this.elements.questionText.textContent = `${question.id}. ${question.text}`;
         
         // 恢复之前的答案
@@ -106,9 +111,10 @@ class TestEngine {
     }
     
     updateProgress() {
-        const progress = ((this.currentQuestionIndex + 1) / SCL90_DATA.questions.length) * 100;
+        const progress = ((this.currentQuestionIndex + 1) / this.sortedQuestions.length) * 100;
         this.elements.progressFill.style.width = `${progress}%`;
-        this.elements.progressText.textContent = `${this.currentQuestionIndex + 1} / ${SCL90_DATA.questions.length}`;
+        // 因为已经排序，当前位置就是currentQuestionIndex + 1
+        this.elements.progressText.textContent = `${this.currentQuestionIndex + 1} / ${this.sortedQuestions.length}`;
     }
     
     updateNavigationButtons() {
@@ -194,7 +200,8 @@ class TestEngine {
     // 重置测试
     reset() {
         this.currentQuestionIndex = 0;
-        this.answers = new Array(SCL90_DATA.questions.length).fill(null);
+        // 确保使用排序后的题目数组长度
+        this.answers = new Array(this.sortedQuestions?.length || SCL90_DATA.questions.length).fill(null);
         this.isCompleted = false;
         this.startTime = null;
         this.endTime = null;
@@ -229,4 +236,4 @@ class TestEngine {
 // 导出测试引擎
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = TestEngine;
-} 
+}

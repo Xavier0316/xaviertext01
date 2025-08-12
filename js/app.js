@@ -39,7 +39,19 @@ class SCL90App {
         
         // 返回SCL-90按钮
         document.getElementById('back-to-scl90').addEventListener('click', () => {
-            this.showWelcomeScreen();
+            // 检查是否有保存的测试结果
+            const latestResult = this.storageManager.getLatestTestResult();
+            if (latestResult) {
+                // 有测试结果，显示结果界面
+                const { testResult, analysis, interpretation } = latestResult;
+                // 确保resultAnalyzer有测试结果数据
+                this.resultAnalyzer.analyzeResult(testResult);
+                this.displayResults(analysis, interpretation);
+                this.showResultScreen();
+            } else {
+                // 没有测试结果，显示欢迎界面
+                this.showWelcomeScreen();
+            }
         });
         
         // 下载PDF按钮
@@ -303,72 +315,106 @@ class SCL90App {
     
     // 分享测试
     shareTest() {
+        console.log('分享功能被调用');
         const currentUrl = window.location.href;
         const shareText = '我发现了一个专业的SCL-90心理测试系统，可以评估心理健康状况，快来试试吧！';
-        
-        // 检查是否支持原生分享API
-        if (navigator.share) {
-            navigator.share({
-                title: 'SCL-90心理测试量表',
-                text: shareText,
-                url: currentUrl
-            }).catch(err => {
-                this.fallbackShare(currentUrl, shareText);
-            });
-        } else {
-            this.fallbackShare(currentUrl, shareText);
-        }
+
+        // 直接使用备用分享方法（暂时禁用原生分享API）
+        this.fallbackShare(currentUrl, shareText);
     }
     
     // 备用分享方法
     fallbackShare(url, text) {
+        console.log('备用分享方法被调用');
         // 创建分享对话框
         const shareDialog = document.createElement('div');
         shareDialog.className = 'share-dialog';
+        // 确保对话框显示在最上层
+        shareDialog.style.zIndex = '9999';
+        shareDialog.style.position = 'fixed';
+        shareDialog.style.top = '0';
+        shareDialog.style.left = '0';
+        shareDialog.style.width = '100%';
+        shareDialog.style.height = '100%';
+        shareDialog.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+        shareDialog.style.display = 'flex';
+        shareDialog.style.justifyContent = 'center';
+        shareDialog.style.alignItems = 'center';
         shareDialog.innerHTML = `
             <div class="share-content">
                 <h3>分享给朋友</h3>
                 <p>${text}</p>
                 <div class="share-url">
                     <input type="text" value="${url}" readonly id="share-url-input">
-                    <button onclick="copyShareUrl()" class="btn btn-primary">复制链接</button>
+                    <button class="btn btn-primary" id="copy-share-url">复制链接</button>
                 </div>
                 <div class="share-buttons">
-                    <button onclick="shareToWeChat()" class="btn btn-success">微信分享</button>
-                    <button onclick="shareToQQ()" class="btn btn-primary">QQ分享</button>
-                    <button onclick="generateQRCode()" class="btn btn-secondary">生成二维码</button>
+                    <button class="btn btn-success" id="share-to-wechat">微信分享</button>
+                    <button class="btn btn-primary" id="share-to-qq">QQ分享</button>
+                    <button class="btn btn-secondary" id="generate-qrcode">生成二维码</button>
                 </div>
-                <button onclick="closeShareDialog()" class="btn btn-secondary">关闭</button>
+                <button class="btn btn-secondary" id="close-share-dialog">关闭</button>
             </div>
         `;
-        
+
+        // 添加到文档前先检查是否已存在分享对话框
+        const existingDialog = document.querySelector('.share-dialog');
+        if (existingDialog) {
+            document.body.removeChild(existingDialog);
+        }
+
         document.body.appendChild(shareDialog);
-        
-        // 添加全局函数
-        window.copyShareUrl = () => {
-            const input = document.getElementById('share-url-input');
-            input.select();
-            document.execCommand('copy');
-            alert('链接已复制到剪贴板！');
-        };
-        
-        window.shareToWeChat = () => {
-            alert('请复制链接，然后在微信中粘贴分享给朋友');
-        };
-        
-        window.shareToQQ = () => {
-            const qqUrl = `http://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(url)}&title=${encodeURIComponent('SCL-90心理测试量表')}&desc=${encodeURIComponent(text)}`;
-            window.open(qqUrl, '_blank');
-        };
-        
-        window.generateQRCode = () => {
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
-            window.open(qrUrl, '_blank');
-        };
-        
-        window.closeShareDialog = () => {
-            document.body.removeChild(shareDialog);
-        };
+        console.log('分享对话框已添加到页面');
+
+        // 绑定事件
+        const copyBtn = shareDialog.querySelector('#copy-share-url');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const input = document.getElementById('share-url-input');
+                if (input) {
+                    input.select();
+                    document.execCommand('copy');
+                    alert('链接已复制到剪贴板！');
+                }
+            });
+        }
+
+        const wechatBtn = shareDialog.querySelector('#share-to-wechat');
+        if (wechatBtn) {
+            wechatBtn.addEventListener('click', () => {
+                alert('请复制链接，然后在微信中粘贴分享给朋友');
+            });
+        }
+
+        const qqBtn = shareDialog.querySelector('#share-to-qq');
+        if (qqBtn) {
+            qqBtn.addEventListener('click', () => {
+                const qqUrl = `http://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(url)}&title=${encodeURIComponent('SCL-90心理测试量表')}&desc=${encodeURIComponent(text)}`;
+                window.open(qqUrl, '_blank');
+            });
+        }
+
+        const qrBtn = shareDialog.querySelector('#generate-qrcode');
+        if (qrBtn) {
+            qrBtn.addEventListener('click', () => {
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+                window.open(qrUrl, '_blank');
+            });
+        }
+
+        const closeBtn = shareDialog.querySelector('#close-share-dialog');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                document.body.removeChild(shareDialog);
+            });
+        }
+
+        // 点击对话框外部关闭
+        shareDialog.addEventListener('click', (e) => {
+            if (e.target === shareDialog) {
+                document.body.removeChild(shareDialog);
+            }
+        });
     }
 }
 
@@ -390,4 +436,4 @@ window.addEventListener('error', (e) => {
 
 window.addEventListener('unhandledrejection', (e) => {
     console.error('未处理的Promise错误:', e.reason);
-}); 
+});
